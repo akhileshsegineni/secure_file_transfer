@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head>
+<meta charset="utf-8">
+<title>Set 4-digit PIN</title>
+<link rel="stylesheet" href="/style.css">
+</head><body>
+<div class="container">
+  <div class="header">
+    <h1>Set your 4-digit PIN</h1>
+  </div>
+  <div style="padding:24px">
+    <p class="small">Choose a 4-digit PIN that senders will use to send you files.</p>
+    <form id="pinForm" method="post" action="/setpin">
+      <input type="hidden" id="username" name="username">
+      <div class="form-row"><label class="small-muted">4-digit PIN</label><input name="pin" maxlength="4" pattern="\d{4}" class="input" required></div>
+      <div class="form-row"><button class="btn">Save PIN & Go to Dashboard</button></div>
+    </form>
+  </div>
+</div>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const u = params.get('u') || '';
+  document.getElementById('username').value = u;
+</script>
+</body></html>

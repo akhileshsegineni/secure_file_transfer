@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head>
+<meta charset="utf-8">
+<title>Signup - SecureDrop</title>
+<link rel="stylesheet" href="/style.css">
+</head><body>
+<div class="container">
+  <div class="header"><h1>Create account</h1></div>
+  <div style="padding:24px">
+    <form method="post" action="/signup">
+      <div class="form-row"><label class="small-muted">Username</label><input name="username" class="input" required></div>
+      <div class="form-row"><label class="small-muted">Password</label><input type="password" name="password" class="input" required></div>
+      <div class="form-row"><label class="small-muted">Confirm password</label><input type="password" name="password2" class="input" required></div>
+      <div class="form-row"><button class="btn">Create account</button></div>
+    </form>
+    <p class="small">Already have account? <a href="/login.html" class="link">Login</a></p>
+  </div>
+</div>
+</body></html>

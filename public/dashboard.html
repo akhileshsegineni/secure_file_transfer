@@ -1,0 +1,78 @@
+<!doctype html>
+<html><head>
+<meta charset="utf-8">
+<title>Dashboard - SecureDrop</title>
+<link rel="stylesheet" href="/style.css">
+</head><body>
+<div class="container">
+  <div class="header"><h1>Your Dashboard</h1></div>
+  <div style="padding:20px">
+    <p><a class="link" href="/logout">Logout</a></p>
+    <div style="margin-bottom:14px">
+      <span class="tab active" id="tabPending">Pending Files</span>
+      <span class="tab" id="tabFiles">My Files</span>
+    </div>
+
+    <div id="pendingArea" class="small">Loading pending files...</div>
+    <div id="filesArea" class="small" style="display:none">Loading approved files...</div>
+  </div>
+</div>
+
+<script>
+function setActive(tab){
+  document.getElementById('tabPending').classList.remove('active');
+  document.getElementById('tabFiles').classList.remove('active');
+  if(tab==='pending'){ document.getElementById('tabPending').classList.add('active'); document.getElementById('pendingArea').style.display='block'; document.getElementById('filesArea').style.display='none'; }
+  else { document.getElementById('tabFiles').classList.add('active'); document.getElementById('pendingArea').style.display='none'; document.getElementById('filesArea').style.display='block'; }
+}
+
+document.getElementById('tabPending').addEventListener('click', ()=>setActive('pending'));
+document.getElementById('tabFiles').addEventListener('click', ()=>setActive('files'));
+
+async function loadPending(){
+  const r = await fetch('/api/pending');
+  if (!r.ok) { document.getElementById('pendingArea').innerText='Failed to load (are you logged in?)'; return; }
+  const arr = await r.json();
+  const area = document.getElementById('pendingArea');
+  if (!arr || arr.length===0) { area.innerText = 'No pending files.'; return; }
+  const ul = document.createElement('ul'); ul.className='file-list';
+  arr.forEach(p=>{
+    const li = document.createElement('li'); li.className='file-item';
+    li.innerHTML = `<div><strong>${p.filename}</strong><div class="small">from: ${p.sender} • ${new Date(p.time).toLocaleString()}</div></div>
+      <div>
+        <button class="btn" onclick='accept("${p.id}")' style="margin-right:8px">Accept</button>
+        <button class="btn" onclick='reject("${p.id}")'>Reject</button>
+      </div>`;
+    ul.appendChild(li);
+  });
+  area.innerHTML=''; area.appendChild(ul);
+}
+
+async function loadFiles(){
+  const r = await fetch('/api/files');
+  if (!r.ok) { document.getElementById('filesArea').innerText='Failed to load (are you logged in?)'; return; }
+  const arr = await r.json();
+  const area = document.getElementById('filesArea');
+  if (!arr || arr.length===0) { area.innerText = 'No approved files.'; return; }
+  const ul = document.createElement('ul'); ul.className='file-list';
+  arr.forEach(f=>{
+    const li = document.createElement('li'); li.className='file-item';
+    li.innerHTML = `<div><strong>${f.filename}</strong><div class="small">from: ${f.sender} • ${new Date(f.time).toLocaleString()}</div></div>
+      <div><a class="link" href="/download/${encodeURIComponent(f.storedName)}">Download</a></div>`;
+    ul.appendChild(li);
+  });
+  area.innerHTML=''; area.appendChild(ul);
+}
+
+async function accept(id){
+  await fetch('/api/accept', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id }) });
+  await loadPending(); await loadFiles();
+}
+async function reject(id){
+  await fetch('/api/reject', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id }) });
+  await loadPending();
+}
+
+loadPending(); loadFiles();
+</script>
+</body></html>
